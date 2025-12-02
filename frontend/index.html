@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Converter Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 3V21M12 3L8 7M12 3L16 7M12 21L8 17M12 21L16 17M3 12H21M3 12L7 8M3 12L7 16M21 12L17 8M21 12L17 16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h1>Audio Converter</h1>
+      </div>
+      <p class="subtitle">Convert OGG & WAV files to MP3</p>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Service Status Cards -->
+      <section class="status-section" aria-label="Service Status">
+        <h2 class="section-title">Service Health Status</h2>
+        <div class="status-cards">
+          <!-- Lambda Service Status -->
+          <div class="status-card" id="lambda-status-card" data-testid="lambda-status-card">
+            <div class="status-header">
+              <div class="service-icon lambda-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 2L2 7L12 12L22 7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2 17L12 22L22 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M2 12L12 17L22 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="service-info">
+                <h3>AWS Lambda Service</h3>
+                <p class="service-type">OGG → MP3 Conversion</p>
+              </div>
+            </div>
+            <div class="status-indicator" id="lambda-status" data-testid="lambda-status">
+              <span class="status-dot unknown"></span>
+              <span class="status-text">Unknown</span>
+            </div>
+            <button class="btn btn-secondary check-health-btn" id="check-lambda-health" data-testid="check-lambda-health" aria-label="Check Lambda Service Health">
+              Check Health
+            </button>
+          </div>
+
+          <!-- Cloudflare Service Status -->
+          <div class="status-card" id="cloudflare-status-card" data-testid="cloudflare-status-card">
+            <div class="status-header">
+              <div class="service-icon cloudflare-icon">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M17.5 19H9C5.13 19 2 15.87 2 12C2 8.13 5.13 5 9 5C9.34 5 9.68 5.03 10 5.08C11.12 3.21 13.09 2 15.35 2C18.9 2 21.79 4.88 21.99 8.42C22 8.62 22 8.81 22 9C22 13.97 17.97 18 13 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="service-info">
+                <h3>Cloudflare Workers</h3>
+                <p class="service-type">WAV → MP3 Conversion</p>
+              </div>
+            </div>
+            <div class="status-indicator" id="cloudflare-status" data-testid="cloudflare-status">
+              <span class="status-dot unknown"></span>
+              <span class="status-text">Unknown</span>
+            </div>
+            <button class="btn btn-secondary check-health-btn" id="check-cloudflare-health" data-testid="check-cloudflare-health" aria-label="Check Cloudflare Service Health">
+              Check Health
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conversion Sections -->
+      <div class="converters-grid">
+        <!-- Lambda OGG to MP3 Converter -->
+        <section class="converter-section" id="lambda-converter" data-testid="lambda-converter">
+          <div class="converter-header">
+            <div class="converter-badge lambda">Lambda</div>
+            <h2>OGG to MP3 Converter</h2>
+            <p>Convert OGG audio files to MP3 format using AWS Lambda</p>
+            <p style="color: var(--warning-color); font-size: 0.8rem; margin-top: 0.5rem;">
+              ⚠️ Note: This service may have CORS restrictions when called from browsers. 
+              Works best via server-side calls or with CORS headers configured.
+            </p>
+          </div>
+          
+          <form class="converter-form" id="lambda-form" data-testid="lambda-form">
+            <div class="form-group">
+              <label for="ogg-url" id="ogg-url-label">OGG Audio URL</label>
+              <input 
+                type="url" 
+                id="ogg-url" 
+                name="ogg-url"
+                data-testid="ogg-url-input"
+                placeholder="https://example.com/audio.ogg"
+                aria-labelledby="ogg-url-label"
+                aria-describedby="ogg-url-help"
+                required
+              >
+              <small id="ogg-url-help" class="form-help">Enter a public URL to an OGG audio file</small>
+            </div>
+            
+            <div class="form-group">
+              <label for="output-key">Custom Output Key (Optional)</label>
+              <input 
+                type="text" 
+                id="output-key" 
+                name="output-key"
+                data-testid="output-key-input"
+                placeholder="my-audio.mp3"
+                aria-describedby="output-key-help"
+              >
+              <small id="output-key-help" class="form-help">Leave empty for auto-generated filename</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="lambda-convert-btn" data-testid="lambda-convert-btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 12V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="16,6 12,2 8,6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Convert OGG to MP3
+            </button>
+          </form>
+
+          <!-- Lambda Result -->
+          <div class="result-container" id="lambda-result" data-testid="lambda-result" hidden>
+            <h3>Conversion Result</h3>
+            <div class="result-content">
+              <div class="result-item">
+                <span class="result-label">Status:</span>
+                <span class="result-value" id="lambda-result-status" data-testid="lambda-result-status"></span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Key:</span>
+                <span class="result-value" id="lambda-result-key" data-testid="lambda-result-key"></span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">URL:</span>
+                <a class="result-link" id="lambda-result-url" data-testid="lambda-result-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Lambda Error -->
+          <div class="error-container" id="lambda-error" data-testid="lambda-error" role="alert" hidden>
+            <svg class="error-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+              <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span id="lambda-error-message" data-testid="lambda-error-message"></span>
+          </div>
+        </section>
+
+        <!-- Cloudflare WAV to MP3 Converter -->
+        <section class="converter-section" id="cloudflare-converter" data-testid="cloudflare-converter">
+          <div class="converter-header">
+            <div class="converter-badge cloudflare">Cloudflare</div>
+            <h2>WAV to MP3 Converter</h2>
+            <p>Convert WAV audio files to MP3 format using Cloudflare Workers</p>
+          </div>
+          
+          <form class="converter-form" id="cloudflare-form" data-testid="cloudflare-form">
+            <div class="form-group">
+              <label for="wav-url" id="wav-url-label">WAV Audio URL</label>
+              <input 
+                type="url" 
+                id="wav-url" 
+                name="wav-url"
+                data-testid="wav-url-input"
+                placeholder="https://example.com/audio.wav"
+                aria-labelledby="wav-url-label"
+                aria-describedby="wav-url-help"
+                required
+              >
+              <small id="wav-url-help" class="form-help">Enter a public URL to a WAV audio file</small>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="cloudflare-convert-btn" data-testid="cloudflare-convert-btn">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M4 12V20C4 20.5304 4.21071 21.0391 4.58579 21.4142C4.96086 21.7893 5.46957 22 6 22H18C18.5304 22 19.0391 21.7893 19.4142 21.4142C19.7893 21.0391 20 20.5304 20 20V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="16,6 12,2 8,6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <line x1="12" y1="2" x2="12" y2="15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              Convert WAV to MP3
+            </button>
+          </form>
+
+          <!-- Cloudflare Result -->
+          <div class="result-container" id="cloudflare-result" data-testid="cloudflare-result" hidden>
+            <h3>Conversion Result</h3>
+            <div class="result-content">
+              <div class="result-item">
+                <span class="result-label">Status:</span>
+                <span class="result-value" id="cloudflare-result-status" data-testid="cloudflare-result-status"></span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">Key:</span>
+                <span class="result-value" id="cloudflare-result-key" data-testid="cloudflare-result-key"></span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">URL:</span>
+                <a class="result-link" id="cloudflare-result-url" data-testid="cloudflare-result-url" href="#" target="_blank" rel="noopener noreferrer"></a>
+              </div>
+              <div class="result-item" id="cloudflare-metadata" data-testid="cloudflare-metadata" hidden>
+                <span class="result-label">Processing Time:</span>
+                <span class="result-value" id="cloudflare-processing-time" data-testid="cloudflare-processing-time"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cloudflare Error -->
+          <div class="error-container" id="cloudflare-error" data-testid="cloudflare-error" role="alert" hidden>
+            <svg class="error-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+              <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <line x1="12" y1="16" x2="12.01" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span id="cloudflare-error-message" data-testid="cloudflare-error-message"></span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Quick Test Section -->
+      <section class="quick-test-section" aria-label="Quick Test">
+        <h2 class="section-title">Quick Test with Sample Files</h2>
+        <div class="quick-test-cards">
+          <div class="quick-test-card" data-testid="quick-test-ogg">
+            <h3>Test OGG Conversion</h3>
+            <p>Use a sample OGG file to test the Lambda service</p>
+            <button class="btn btn-outline" id="quick-test-lambda" data-testid="quick-test-lambda-btn">
+              Run OGG Test
+            </button>
+          </div>
+          <div class="quick-test-card" data-testid="quick-test-wav">
+            <h3>Test WAV Conversion</h3>
+            <p>Use a sample WAV file to test the Cloudflare service</p>
+            <button class="btn btn-outline" id="quick-test-cloudflare" data-testid="quick-test-cloudflare-btn">
+              Run WAV Test
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <p>&copy; 2025 Audio Converter Dashboard. All rights reserved.</p>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay" data-testid="loading-overlay" hidden>
+      <div class="loading-spinner">
+        <div class="spinner"></div>
+        <p id="loading-text" data-testid="loading-text">Processing...</p>
+      </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container" data-testid="toast-container" aria-live="polite"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

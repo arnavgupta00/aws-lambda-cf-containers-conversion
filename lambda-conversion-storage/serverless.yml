@@ -1,0 +1,52 @@
+# "org" ensures this Service is used with the correct Serverless Framework Access Key.
+org: oravox
+service: lambda-r2-transcoder
+
+provider:
+  name: aws
+  runtime: nodejs20.x # Node 20 runtime ([aws.amazon.com](https://aws.amazon.com/blogs/compute/node-js-20-x-runtime-now-available-in-aws-lambda/?utm_source=chatgpt.com), [aws.amazon.com](https://aws.amazon.com/about-aws/whats-new/2023/11/aws-lambda-support-node-js-20/?utm_source=chatgpt.com))
+  memorySize: 1536 # MB
+  timeout: 30 # s
+  # ephemeralStorageSize: 1024 # MB at /tmp ([serverless.com](https://www.serverless.com/framework/docs/providers/aws/guide/building?utm_source=chatgpt.com))
+  environment:
+    R2_ENDPOINT: ${env:R2_ENDPOINT}
+    R2_BUCKET_NAME: ${env:R2_BUCKET_NAME}
+    R2_ACCESS_KEY_ID: ${env:R2_ACCESS_KEY_ID}
+    R2_SECRET_ACCESS_KEY: ${env:R2_SECRET_ACCESS_KEY}
+    R2_PUBLIC_URL_BASE: ${env:R2_PUBLIC_URL_BASE}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action: s3:ListBucket
+          Resource: arn:aws:s3:::${env:R2_BUCKET_NAME}
+        - Effect: Allow
+          Action: s3:PutObject
+          Resource: arn:aws:s3:::${env:R2_BUCKET_NAME}/*
+
+functions:
+  transcode:
+    handler: src/handler.handler # serverless-esbuild rewrites path automatically
+    layers:
+      # Public FFmpeg layer – pick the region-specific ARN you deploy to
+      - arn:aws:lambda:us-east-1:175033217214:layer:ffmpeg:1
+      #  ➜ binary will be at /opt/bin/ffmpeg
+    ephemeralStorageSize: 1024 # ✅ here, not under provider
+
+    events:
+      - httpApi:
+          path: /
+          method: post
+      - httpApi:
+          path: /
+          method: options
+
+custom:
+  esbuild:
+    bundle: true
+    minify: false
+    platform: node
+    target: node20
+    format: cjs # 👈  run as CommonJS
+    external:
+      - "@ffmpeg-installer/ffmpeg"

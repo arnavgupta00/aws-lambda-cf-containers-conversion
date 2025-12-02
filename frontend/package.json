@@ -1,0 +1,25 @@
+{
+  "name": "audio-converter-frontend",
+  "version": "1.0.0",
+  "description": "Frontend for Audio Converter services - OGG and WAV to MP3",
+  "main": "app.js",
+  "scripts": {
+    "start": "npx serve . -p 3000",
+    "test": "node tests/selenium.test.js",
+    "test:headless": "HEADLESS=true node tests/selenium.test.js"
+  },
+  "keywords": [
+    "audio",
+    "converter",
+    "ogg",
+    "wav",
+    "mp3"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "selenium-webdriver": "^4.15.0",
+    "chromedriver": "^119.0.0",
+    "serve": "^14.2.1"
+  }
+}
